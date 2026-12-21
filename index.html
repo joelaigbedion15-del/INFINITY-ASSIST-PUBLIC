@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFINITY ASSIST 0.2</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 25px 15px;
+}
+
+.app {
+  max-width: 500px;
+  margin: 25px auto;
+  padding: 22px;
+  background: #1d2b42;
+  border: 1px solid #31445e;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px #0005;
+}
+
+header {
+  text-align: center;
+  border-bottom: 1px solid #35445a;
+  padding-bottom: 15px;
+}
+
+h1 {
+  color: #55d6be;
+  margin-bottom: 8px;
+  font-size: 27px;
+}
+
+.version {
+  color: #9aacc2;
+  font-size: 12px;
+}
+
+.status {
+  color: #55d6be;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.chat {
+  min-height: 260px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 15px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.message {
+  padding: 12px 15px;
+  border-radius: 13px;
+  max-width: 90%;
+  text-align: left;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.bot {
+  background: #293d57;
+  align-self: flex-start;
+}
+
+.user {
+  background: #176d69;
+  align-self: flex-end;
+}
+
+.input-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  background: #101827;
+  border: 1px solid #52677e;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #55d6be;
+}
+
+button {
+  padding: 14px;
+  background: #55d6be;
+  color: #101827;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #79ead5;
+}
+
+.footer {
+  text-align: center;
+  color: #899bb1;
+  font-size: 11px;
+  margin-top: 20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+<h1>INFINITY ASSIST</h1>
+<p>Dein intelligenter Shop-Assistent</p>
+<div class="version">INFINITY TECH | VERSION 0.2</div>
+<div class="status">● System bereit</div>
+</header>
+
+<div class="chat" id="chat" aria-live="polite">
+<div class="message bot">
+Hallo! 👋 Ich bin INFINITY ASSIST.
+Wie kann ich dir heute helfen?
+</div>
+</div>
+
+<div class="input-area">
+<input
+id="question"
+type="text"
+placeholder="Schreibe deine Frage..."
+autocomplete="off"
+aria-label="Deine Frage"
+>
+
+<button onclick="ask()">Frage senden ➤</button>
+</div>
+
+<div class="footer">
+POWERED BY INFINITY TECH
+</div>
+
+</div>
+
+<script>
+
+function addMessage(text, type) {
+  const chat = document.getElementById("chat");
+
+  const message = document.createElement("div");
+  message.className = "message " + type;
+  message.textContent = text;
+
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function ask() {
+
+  const input = document.getElementById("question");
+  const q = input.value.trim().toLowerCase();
+
+  if (!q) {
+    return;
+  }
+
+  addMessage(input.value.trim(), "user");
+
+  let a = "Danke für deine Frage! Kannst du mir etwas genauer erklären, wobei ich dir helfen kann?";
+
+  if (
+    q.includes("versand") ||
+    q.includes("lieferung") ||
+    q.includes("paket")
+  ) {
+    a = "📦 Informationen zum Versand: Die Lieferung dauert laut unseren hinterlegten Beispieldaten 2–3 Werktage.";
+  }
+
+  else if (
+    q.includes("rückgabe") ||
+    q.includes("zurückgeben") ||
+    q.includes("retoure")
+  ) {
+    a = "↩️ Rückgabe: Laut unseren hinterlegten Beispieldaten kannst du Produkte innerhalb von 30 Tagen zurückgeben.";
+  }
+
+  else if (
+    q.includes("produkt") ||
+    q.includes("artikel") ||
+    q.includes("sortiment")
+  ) {
+    a = "🛍️ Gerne helfe ich dir bei der Produktauswahl! Welches Produkt suchst du?";
+  }
+
+  else if (
+    q.includes("bestellung") ||
+    q.includes("bestellstatus")
+  ) {
+    a = "📋 Für eine Auskunft zum Bestellstatus benötige ich weitere Informationen. Eine echte Bestellabfrage ist noch nicht angebunden.";
+  }
+
+  else if (
+    q.includes("kontakt") ||
+    q.includes("support") ||
+    q.includes("hilfe")
+  ) {
+    a = "💬 Du bist beim INFINITY ASSIST Support. Beschreibe bitte dein Anliegen, damit ich dir helfen kann.";
+  }
+
+  else if (
+    q.includes("hallo") ||
+    q.includes("hi") ||
+    q.includes("guten tag")
+  ) {
+    a = "Hallo! 👋 Schön, dass du da bist. Wie kann ich dir helfen?";
+  }
+
+  else if (
+    q.includes("danke")
+  ) {
+    a = "Sehr gerne! 😊 Ich bin jederzeit für dich da.";
+  }
+
+  addMessage(a, "bot");
+
+  input.value = "";
+  input.focus();
+}
+
+document.getElementById("question")
+.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    ask();
+  }
+});
+
+</script>
+
+</body>
+</html>
