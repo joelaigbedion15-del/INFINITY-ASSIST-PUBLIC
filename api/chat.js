@@ -41,7 +41,9 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "AI request failed" });
     }
 
-    return res.status(200).json({ reply: data.output_text || "Keine Antwort erhalten." });
+     const reply = data.output?.flatMap(item => item.content || []).filter(part => part.type === "output_text").map(part => part.text).join("\n") || data.output_text || "Keine Antwort erhalten.";
+
+return res.status(200).json({ reply });
 
   } catch (error) {
     return res.status(500).json({ error: "Server error" });
