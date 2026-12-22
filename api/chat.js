@@ -38,8 +38,19 @@ export default async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
-      return res.status(502).json({ error: "AI request failed" });
+  console.error("OpenAI API Error:", {
+    status: response.status,
+    type: data.error?.type,
+    code: data.error?.code,
+    message: data.error?.message
+  });
+
+  return res.status(502).json({
+    error: "AI request failed"
+  });
     }
+  
+    
 
      const reply = data.output?.flatMap(item => item.content || []).filter(part => part.type === "output_text").map(part => part.text).join("\n") || data.output_text || "Keine Antwort erhalten.";
 
