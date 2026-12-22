@@ -597,5 +597,853 @@ question.addEventListener('keydown',e=>{
 renderHistory();
 </script>
 
+<style>
+/* INFINITY ASSIST SETTINGS */
+
+#iaSettingsBtn{
+ background:#263950;
+ color:#58d6c1;
+ border:0;
+ border-radius:12px;
+ width:44px;
+ height:44px;
+ font-size:22px;
+ cursor:pointer;
+}
+
+#iaSettingsOverlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ background:#000b;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+}
+
+#iaSettingsPanel{
+ width:100%;
+ max-width:440px;
+ max-height:85dvh;
+ overflow-y:auto;
+ background:#172235;
+ color:white;
+ border:1px solid #35475d;
+ border-radius:20px;
+ padding:22px;
+}
+
+.ia-setting-row{
+ margin:18px 0;
+ padding:15px;
+ background:#263950;
+ border-radius:13px;
+}
+
+.ia-setting-row label{
+ display:block;
+ font-weight:bold;
+ margin-bottom:10px;
+}
+
+.ia-setting-row select{
+ width:100%;
+ padding:12px;
+ border-radius:9px;
+ border:1px solid #52647a;
+ background:#101827;
+ color:white;
+ font-size:15px;
+}
+
+.ia-setting-row p{
+ color:#b5c3d2;
+ font-size:13px;
+ line-height:1.5;
+}
+
+.ia-close{
+ float:right;
+ border:0;
+ background:#263950;
+ color:white;
+ padding:9px 13px;
+ border-radius:9px;
+}
+
+.ia-accent{color:#58d6c1}
+
+/* LIGHT MODE */
+
+body.ia-light{
+ background:#f1f5f9;
+ color:#172235;
+}
+
+body.ia-light header,
+body.ia-light .composer{
+ background:#f8fafc;
+ border-color:#d5deea;
+}
+
+body.ia-light .logo{color:#078e83}
+body.ia-light .subtitle{color:#64748b}
+
+body.ia-light .header-btn{
+ background:#dce7f1;
+ color:#172235;
+}
+
+body.ia-light textarea{
+ background:white;
+ color:#172235;
+ border-color:#b8c6d6;
+}
+
+body.ia-light .bot{
+ background:#e1eaf3;
+ color:#172235;
+}
+
+body.ia-light .welcome p{
+ color:#52647a;
+}
+
+body.ia-light .welcome h1{
+ color:#078e83;
+}
+
+body.ia-light .small{
+ color:#64748b;
+}
+</style>
+
+<div id="iaSettingsOverlay">
+ <div id="iaSettingsPanel">
+
+  <button class="ia-close" id="iaCloseSettings">✕</button>
+
+  <h2 class="ia-accent">⚙ Einstellungen</h2>
+  <p style="color:#aab8ca">
+   Passe INFINITY ASSIST an deine Wünsche an.
+  </p>
+
+  <div class="ia-setting-row">
+   <label>🎨 Erscheinungsbild</label>
+   <select id="iaTheme">
+    <option value="dark">Dunkelmodus</option>
+    <option value="light">Hellmodus</option>
+   </select>
+   <p>Dein bevorzugtes Design wird gespeichert.</p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>🧠 Antwortstil</label>
+   <select id="iaStyle">
+    <option value="balanced">Ausgewogen</option>
+    <option value="detailed">Ausführlich</option>
+    <option value="simple">Einfach und verständlich</option>
+    <option value="creative">Kreativ</option>
+   </select>
+   <p>
+    Deine bevorzugte Antwortweise wird gespeichert.
+    Die Übertragung an die KI wird später integriert.
+   </p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>🌍 Sprache</label>
+   <select id="iaLanguage">
+    <option value="de">Deutsch</option>
+    <option value="en">English</option>
+    <option value="fr">Français</option>
+    <option value="es">Español</option>
+   </select>
+   <p>
+    Die Sprachpräferenz wird gespeichert.
+    Die vollständige Übersetzung der Oberfläche folgt später.
+   </p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>🔒 Datenschutz</label>
+   <p>
+    Deine gespeicherten Chats und Einstellungen
+    werden derzeit lokal im Browser gespeichert.
+    Das Löschen der Browserdaten kann diese
+    Informationen entfernen.
+   </p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>∞ Über INFINITY ASSIST</label>
+   <p>
+    <strong class="ia-accent">INFINITY ASSIST</strong><br>
+    Dein persönlicher KI-Assistent.<br>
+    Version 2.1<br><br>
+    BUILD THE FUTURE.
+   </p>
+  </div>
+
+  <button id="iaCloseSettingsBottom"
+   style="width:100%;padding:14px;background:#58d6c1;
+   color:#102329;border:0;border-radius:12px;
+   font-weight:bold">
+   Fertig
+  </button>
+
+ </div>
+</div>
+
+<script>
+(function(){
+
+ const header=document.querySelector('header');
+
+ if(!header || document.getElementById('iaSettingsBtn')){
+  return;
+ }
+
+ const settingsButton=document.createElement('button');
+ settingsButton.id='iaSettingsBtn';
+ settingsButton.textContent='⚙';
+ settingsButton.setAttribute('aria-label','Einstellungen öffnen');
+
+ header.appendChild(settingsButton);
+
+ const overlay=document.getElementById('iaSettingsOverlay');
+ const theme=document.getElementById('iaTheme');
+ const style=document.getElementById('iaStyle');
+ const language=document.getElementById('iaLanguage');
+
+ function readSetting(key,fallback){
+  try{
+   return localStorage.getItem(key)||fallback;
+  }catch(e){
+   return fallback;
+  }
+ }
+
+ function saveSetting(key,value){
+  try{
+   localStorage.setItem(key,value);
+  }catch(e){
+   console.error('Einstellung konnte nicht gespeichert werden',e);
+  }
+ }
+
+ function applyTheme(value){
+  document.body.classList.toggle('ia-light',value==='light');
+  theme.value=value;
+  saveSetting('iaTheme',value);
+ }
+
+ theme.value=readSetting('iaTheme','dark');
+ style.value=readSetting('iaStyle','balanced');
+ language.value=readSetting('iaLanguage','de');
+
+ applyTheme(theme.value);
+
+ style.addEventListener('change',()=>{
+  saveSetting('iaStyle',style.value);
+ });
+
+ language.addEventListener('change',()=>{
+  saveSetting('iaLanguage',language.value);
+ });
+
+ theme.addEventListener('change',()=>{
+  applyTheme(theme.value);
+ });
+
+ function closeSettings(){
+  overlay.style.display='none';
+ }
+
+ settingsButton.addEventListener('click',()=>{
+  overlay.style.display='flex';
+ });
+
+ document.getElementById('iaCloseSettings')
+  .addEventListener('click',closeSettings);
+
+ document.getElementById('iaCloseSettingsBottom')
+  .addEventListener('click',closeSettings);
+
+ overlay.addEventListener('click',e=>{
+  if(e.target===overlay)closeSettings();
+ });
+
+})();
+</script>
+</body>
+</html>
+
+<style>
+/* INFINITY ASSIST SETTINGS */
+
+#iaSettingsBtn{
+ background:#263950;
+ color:#58d6c1;
+ border:0;
+ border-radius:12px;
+ width:44px;
+ height:44px;
+ font-size:22px;
+ cursor:pointer;
+}
+
+#iaSettingsOverlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ background:#000b;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+}
+
+#iaSettingsPanel{
+ width:100%;
+ max-width:440px;
+ max-height:85dvh;
+ overflow-y:auto;
+ background:#172235;
+ color:white;
+ border:1px solid #35475d;
+ border-radius:20px;
+ padding:22px;
+}
+
+.ia-setting-row{
+ margin:18px 0;
+ padding:15px;
+ background:#263950;
+ border-radius:13px;
+}
+
+.ia-setting-row label{
+ display:block;
+ font-weight:bold;
+ margin-bottom:10px;
+}
+
+.ia-setting-row select{
+ width:100%;
+ padding:12px;
+ border-radius:9px;
+ border:1px solid #52647a;
+ background:#101827;
+ color:white;
+ font-size:15px;
+}
+
+.ia-setting-row p{
+ color:#b5c3d2;
+ font-size:13px;
+ line-height:1.5;
+}
+
+.ia-close{
+ float:right;
+ border:0;
+ background:#263950;
+ color:white;
+ padding:9px 13px;
+ border-radius:9px;
+}
+
+.ia-accent{color:#58d6c1}
+
+/* LIGHT MODE */
+
+body.ia-light{
+ background:#f1f5f9;
+ color:#172235;
+}
+
+body.ia-light header,
+body.ia-light .composer{
+ background:#f8fafc;
+ border-color:#d5deea;
+}
+
+body.ia-light .logo{color:#078e83}
+body.ia-light .subtitle{color:#64748b}
+
+body.ia-light .header-btn{
+ background:#dce7f1;
+ color:#172235;
+}
+
+body.ia-light textarea{
+ background:white;
+ color:#172235;
+ border-color:#b8c6d6;
+}
+
+body.ia-light .bot{
+ background:#e1eaf3;
+ color:#172235;
+}
+
+body.ia-light .welcome p{
+ color:#52647a;
+}
+
+body.ia-light .welcome h1{
+ color:#078e83;
+}
+
+body.ia-light .small{
+ color:#64748b;
+}
+</style>
+
+<div id="iaSettingsOverlay">
+ <div id="iaSettingsPanel">
+
+  <button class="ia-close" id="iaCloseSettings">✕</button>
+
+  <h2 class="ia-accent">⚙ Einstellungen</h2>
+  <p style="color:#aab8ca">
+   Passe INFINITY ASSIST an deine Wünsche an.
+  </p>
+
+  <div class="ia-setting-row">
+   <label>🎨 Erscheinungsbild</label>
+   <select id="iaTheme">
+    <option value="dark">Dunkelmodus</option>
+    <option value="light">Hellmodus</option>
+   </select>
+   <p>Dein bevorzugtes Design wird gespeichert.</p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>🧠 Antwortstil</label>
+   <select id="iaStyle">
+    <option value="balanced">Ausgewogen</option>
+    <option value="detailed">Ausführlich</option>
+    <option value="simple">Einfach und verständlich</option>
+    <option value="creative">Kreativ</option>
+   </select>
+   <p>
+    Deine bevorzugte Antwortweise wird gespeichert.
+    Die Übertragung an die KI wird später integriert.
+   </p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>🌍 Sprache</label>
+   <select id="iaLanguage">
+    <option value="de">Deutsch</option>
+    <option value="en">English</option>
+    <option value="fr">Français</option>
+    <option value="es">Español</option>
+   </select>
+   <p>
+    Die Sprachpräferenz wird gespeichert.
+    Die vollständige Übersetzung der Oberfläche folgt später.
+   </p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>🔒 Datenschutz</label>
+   <p>
+    Deine gespeicherten Chats und Einstellungen
+    werden derzeit lokal im Browser gespeichert.
+    Das Löschen der Browserdaten kann diese
+    Informationen entfernen.
+   </p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>∞ Über INFINITY ASSIST</label>
+   <p>
+    <strong class="ia-accent">INFINITY ASSIST</strong><br>
+    Dein persönlicher KI-Assistent.<br>
+    Version 2.1<br><br>
+    BUILD THE FUTURE.
+   </p>
+  </div>
+
+  <button id="iaCloseSettingsBottom"
+   style="width:100%;padding:14px;background:#58d6c1;
+   color:#102329;border:0;border-radius:12px;
+   font-weight:bold">
+   Fertig
+  </button>
+
+ </div>
+</div>
+
+<script>
+(function(){
+
+ const header=document.querySelector('header');
+
+ if(!header || document.getElementById('iaSettingsBtn')){
+  return;
+ }
+
+ const settingsButton=document.createElement('button');
+ settingsButton.id='iaSettingsBtn';
+ settingsButton.textContent='⚙';
+ settingsButton.setAttribute('aria-label','Einstellungen öffnen');
+
+ header.appendChild(settingsButton);
+
+ const overlay=document.getElementById('iaSettingsOverlay');
+ const theme=document.getElementById('iaTheme');
+ const style=document.getElementById('iaStyle');
+ const language=document.getElementById('iaLanguage');
+
+ function readSetting(key,fallback){
+  try{
+   return localStorage.getItem(key)||fallback;
+  }catch(e){
+   return fallback;
+  }
+ }
+
+ function saveSetting(key,value){
+  try{
+   localStorage.setItem(key,value);
+  }catch(e){
+   console.error('Einstellung konnte nicht gespeichert werden',e);
+  }
+ }
+
+ function applyTheme(value){
+  document.body.classList.toggle('ia-light',value==='light');
+  theme.value=value;
+  saveSetting('iaTheme',value);
+ }
+
+ theme.value=readSetting('iaTheme','dark');
+ style.value=readSetting('iaStyle','balanced');
+ language.value=readSetting('iaLanguage','de');
+
+ applyTheme(theme.value);
+
+ style.addEventListener('change',()=>{
+  saveSetting('iaStyle',style.value);
+ });
+
+ language.addEventListener('change',()=>{
+  saveSetting('iaLanguage',language.value);
+ });
+
+ theme.addEventListener('change',()=>{
+  applyTheme(theme.value);
+ });
+
+ function closeSettings(){
+  overlay.style.display='none';
+ }
+
+ settingsButton.addEventListener('click',()=>{
+  overlay.style.display='flex';
+ });
+
+ document.getElementById('iaCloseSettings')
+  .addEventListener('click',closeSettings);
+
+ document.getElementById('iaCloseSettingsBottom')
+  .addEventListener('click',closeSettings);
+
+ overlay.addEventListener('click',e=>{
+  if(e.target===overlay)closeSettings();
+ });
+
+})();
+</script>
+</body>
+</html>
+
+<style>
+/* INFINITY ASSIST SETTINGS */
+
+#iaSettingsBtn{
+ background:#263950;
+ color:#58d6c1;
+ border:0;
+ border-radius:12px;
+ width:44px;
+ height:44px;
+ font-size:22px;
+ cursor:pointer;
+}
+
+#iaSettingsOverlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ background:#000b;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+}
+
+#iaSettingsPanel{
+ width:100%;
+ max-width:440px;
+ max-height:85dvh;
+ overflow-y:auto;
+ background:#172235;
+ color:white;
+ border:1px solid #35475d;
+ border-radius:20px;
+ padding:22px;
+}
+
+.ia-setting-row{
+ margin:18px 0;
+ padding:15px;
+ background:#263950;
+ border-radius:13px;
+}
+
+.ia-setting-row label{
+ display:block;
+ font-weight:bold;
+ margin-bottom:10px;
+}
+
+.ia-setting-row select{
+ width:100%;
+ padding:12px;
+ border-radius:9px;
+ border:1px solid #52647a;
+ background:#101827;
+ color:white;
+ font-size:15px;
+}
+
+.ia-setting-row p{
+ color:#b5c3d2;
+ font-size:13px;
+ line-height:1.5;
+}
+
+.ia-close{
+ float:right;
+ border:0;
+ background:#263950;
+ color:white;
+ padding:9px 13px;
+ border-radius:9px;
+}
+
+.ia-accent{color:#58d6c1}
+
+/* LIGHT MODE */
+
+body.ia-light{
+ background:#f1f5f9;
+ color:#172235;
+}
+
+body.ia-light header,
+body.ia-light .composer{
+ background:#f8fafc;
+ border-color:#d5deea;
+}
+
+body.ia-light .logo{color:#078e83}
+body.ia-light .subtitle{color:#64748b}
+
+body.ia-light .header-btn{
+ background:#dce7f1;
+ color:#172235;
+}
+
+body.ia-light textarea{
+ background:white;
+ color:#172235;
+ border-color:#b8c6d6;
+}
+
+body.ia-light .bot{
+ background:#e1eaf3;
+ color:#172235;
+}
+
+body.ia-light .welcome p{
+ color:#52647a;
+}
+
+body.ia-light .welcome h1{
+ color:#078e83;
+}
+
+body.ia-light .small{
+ color:#64748b;
+}
+</style>
+
+<div id="iaSettingsOverlay">
+ <div id="iaSettingsPanel">
+
+  <button class="ia-close" id="iaCloseSettings">✕</button>
+
+  <h2 class="ia-accent">⚙ Einstellungen</h2>
+  <p style="color:#aab8ca">
+   Passe INFINITY ASSIST an deine Wünsche an.
+  </p>
+
+  <div class="ia-setting-row">
+   <label>🎨 Erscheinungsbild</label>
+   <select id="iaTheme">
+    <option value="dark">Dunkelmodus</option>
+    <option value="light">Hellmodus</option>
+   </select>
+   <p>Dein bevorzugtes Design wird gespeichert.</p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>🧠 Antwortstil</label>
+   <select id="iaStyle">
+    <option value="balanced">Ausgewogen</option>
+    <option value="detailed">Ausführlich</option>
+    <option value="simple">Einfach und verständlich</option>
+    <option value="creative">Kreativ</option>
+   </select>
+   <p>
+    Deine bevorzugte Antwortweise wird gespeichert.
+    Die Übertragung an die KI wird später integriert.
+   </p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>🌍 Sprache</label>
+   <select id="iaLanguage">
+    <option value="de">Deutsch</option>
+    <option value="en">English</option>
+    <option value="fr">Français</option>
+    <option value="es">Español</option>
+   </select>
+   <p>
+    Die Sprachpräferenz wird gespeichert.
+    Die vollständige Übersetzung der Oberfläche folgt später.
+   </p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>🔒 Datenschutz</label>
+   <p>
+    Deine gespeicherten Chats und Einstellungen
+    werden derzeit lokal im Browser gespeichert.
+    Das Löschen der Browserdaten kann diese
+    Informationen entfernen.
+   </p>
+  </div>
+
+  <div class="ia-setting-row">
+   <label>∞ Über INFINITY ASSIST</label>
+   <p>
+    <strong class="ia-accent">INFINITY ASSIST</strong><br>
+    Dein persönlicher KI-Assistent.<br>
+    Version 2.1<br><br>
+    BUILD THE FUTURE.
+   </p>
+  </div>
+
+  <button id="iaCloseSettingsBottom"
+   style="width:100%;padding:14px;background:#58d6c1;
+   color:#102329;border:0;border-radius:12px;
+   font-weight:bold">
+   Fertig
+  </button>
+
+ </div>
+</div>
+
+<script>
+(function(){
+
+ const header=document.querySelector('header');
+
+ if(!header || document.getElementById('iaSettingsBtn')){
+  return;
+ }
+
+ const settingsButton=document.createElement('button');
+ settingsButton.id='iaSettingsBtn';
+ settingsButton.textContent='⚙';
+ settingsButton.setAttribute('aria-label','Einstellungen öffnen');
+
+ header.appendChild(settingsButton);
+
+ const overlay=document.getElementById('iaSettingsOverlay');
+ const theme=document.getElementById('iaTheme');
+ const style=document.getElementById('iaStyle');
+ const language=document.getElementById('iaLanguage');
+
+ function readSetting(key,fallback){
+  try{
+   return localStorage.getItem(key)||fallback;
+  }catch(e){
+   return fallback;
+  }
+ }
+
+ function saveSetting(key,value){
+  try{
+   localStorage.setItem(key,value);
+  }catch(e){
+   console.error('Einstellung konnte nicht gespeichert werden',e);
+  }
+ }
+
+ function applyTheme(value){
+  document.body.classList.toggle('ia-light',value==='light');
+  theme.value=value;
+  saveSetting('iaTheme',value);
+ }
+
+ theme.value=readSetting('iaTheme','dark');
+ style.value=readSetting('iaStyle','balanced');
+ language.value=readSetting('iaLanguage','de');
+
+ applyTheme(theme.value);
+
+ style.addEventListener('change',()=>{
+  saveSetting('iaStyle',style.value);
+ });
+
+ language.addEventListener('change',()=>{
+  saveSetting('iaLanguage',language.value);
+ });
+
+ theme.addEventListener('change',()=>{
+  applyTheme(theme.value);
+ });
+
+ function closeSettings(){
+  overlay.style.display='none';
+ }
+
+ settingsButton.addEventListener('click',()=>{
+  overlay.style.display='flex';
+ });
+
+ document.getElementById('iaCloseSettings')
+  .addEventListener('click',closeSettings);
+
+ document.getElementById('iaCloseSettingsBottom')
+  .addEventListener('click',closeSettings);
+
+ overlay.addEventListener('click',e=>{
+  if(e.target===overlay)closeSettings();
+ });
+
+})();
+</script>
+
+
 </body>
 </html>
