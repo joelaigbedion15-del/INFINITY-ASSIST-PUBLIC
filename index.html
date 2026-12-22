@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -6,138 +7,595 @@
 <meta name="theme-color" content="#101827">
 <title>INFINITY ASSIST</title>
 <link rel="manifest" href="./manifest.json">
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
-.app{height:100dvh;display:flex;flex-direction:column;max-width:850px;margin:auto}
-header{padding:18px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #334155}
-header button,.newchat{background:#263950;color:white;border:0;border-radius:12px;padding:12px;cursor:pointer}
-.logo{font-size:21px;font-weight:bold;color:#58d6c1}
-.subtitle{font-size:12px;color:#9eafc4;margin-top:4px}
-main{flex:1;overflow:auto;padding:20px 15px}
-.welcome{text-align:center;margin:65px auto 35px}
-.welcome h1{color:#58d6c1;font-size:30px}
-.welcome p{color:#aab8ca}
-.message{padding:14px 16px;border-radius:17px;margin:12px 0;max-width:88%;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{background:#087e76;margin-left:auto}
-.bot{background:#263950;margin-right:auto}
-.composer{padding:12px 15px 20px;background:#101827;display:flex;gap:9px}
-textarea{flex:1;resize:none;min-height:52px;max-height:130px;border:1px solid #42536b;border-radius:14px;background:#172235;color:white;padding:15px;font-size:16px;outline:none}
-#send{background:#58d6c1;color:#10202a;border:0;border-radius:14px;padding:0 20px;font-weight:bold;font-size:16px}
+
+body{
+ margin:0;
+ background:#101827;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
+
+button,textarea{font:inherit}
+
+button{cursor:pointer}
+
+.app{
+ height:100dvh;
+ display:flex;
+ flex-direction:column;
+ max-width:900px;
+ margin:auto;
+ position:relative;
+ overflow:hidden;
+}
+
+header{
+ min-height:76px;
+ padding:12px 16px;
+ display:flex;
+ align-items:center;
+ gap:13px;
+ border-bottom:1px solid #29394e;
+ background:#101827;
+}
+
+.header-btn{
+ background:#263950;
+ color:white;
+ border:0;
+ border-radius:12px;
+ width:44px;
+ height:44px;
+ font-size:22px;
+}
+
+.logo{
+ font-size:20px;
+ font-weight:bold;
+ color:#58d6c1;
+}
+
+.subtitle{
+ font-size:12px;
+ color:#9eafc4;
+ margin-top:4px;
+}
+
+.header-title{flex:1}
+
+main{
+ flex:1;
+ overflow-y:auto;
+ padding:20px 16px;
+ scroll-behavior:smooth;
+}
+
+.welcome{
+ text-align:center;
+ margin:65px auto 35px;
+ max-width:500px;
+}
+
+.welcome-icon{
+ width:65px;
+ height:65px;
+ margin:auto;
+ border-radius:22px;
+ background:#173c48;
+ display:grid;
+ place-items:center;
+ color:#58d6c1;
+ font-size:32px;
+ font-weight:bold;
+}
+
+.welcome h1{
+ color:#58d6c1;
+ font-size:28px;
+ margin:20px 0 10px;
+}
+
+.welcome p{
+ color:#aab8ca;
+ line-height:1.6;
+}
+
+.message{
+ padding:14px 16px;
+ border-radius:18px;
+ margin:13px 0;
+ max-width:88%;
+ line-height:1.6;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+
+.user{
+ background:#087e76;
+ margin-left:auto;
+ border-bottom-right-radius:5px;
+}
+
+.bot{
+ background:#263950;
+ margin-right:auto;
+ border-bottom-left-radius:5px;
+}
+
+.loading{
+ color:#58d6c1;
+}
+
+.dots span{
+ display:inline-block;
+ animation:pulse 1.2s infinite;
+}
+
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+
+@keyframes pulse{
+ 0%,80%,100%{opacity:.25}
+ 40%{opacity:1}
+}
+
+.composer{
+ padding:12px 15px 20px;
+ background:#101827;
+ border-top:1px solid #29394e;
+ display:flex;
+ align-items:flex-end;
+ gap:9px;
+}
+
+textarea{
+ flex:1;
+ resize:none;
+ min-height:52px;
+ max-height:140px;
+ border:1px solid #42536b;
+ border-radius:16px;
+ background:#172235;
+ color:white;
+ padding:15px;
+ font-size:16px;
+ outline:none;
+ line-height:1.4;
+}
+
+textarea:focus{
+ border-color:#58d6c1;
+}
+
+#send{
+ background:#58d6c1;
+ color:#10202a;
+ border:0;
+ border-radius:15px;
+ width:52px;
+ height:52px;
+ font-size:22px;
+ font-weight:bold;
+}
+
 #send:disabled{opacity:.5}
-#history{display:none;position:absolute;inset:0;background:#101827;padding:20px;overflow:auto;z-index:5}
-.historyitem{padding:14px;margin:8px 0;background:#263950;border-radius:10px;cursor:pointer}
-.small{color:#9eafc4;font-size:12px}
+
+.drawer-overlay{
+ display:none;
+ position:absolute;
+ inset:0;
+ background:#0009;
+ z-index:10;
+}
+
+.drawer{
+ width:min(310px,85%);
+ height:100%;
+ background:#172235;
+ padding:20px;
+ overflow-y:auto;
+ box-shadow:10px 0 35px #0005;
+}
+
+.drawer-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:22px;
+}
+
+.drawer h2{
+ font-size:19px;
+ color:#58d6c1;
+}
+
+.drawer-new{
+ width:100%;
+ padding:14px;
+ background:#174c4b;
+ color:white;
+ border:1px solid #287f78;
+ border-radius:12px;
+ text-align:left;
+ margin-bottom:20px;
+}
+
+.history-heading{
+ color:#9eafc4;
+ font-size:12px;
+ margin-bottom:10px;
+}
+
+.history-item{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ margin:7px 0;
+}
+
+.history-open{
+ flex:1;
+ min-width:0;
+ padding:12px;
+ background:#263950;
+ border:0;
+ border-radius:10px;
+ color:white;
+ text-align:left;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
+.history-delete{
+ background:#3a2832;
+ color:#ff9b9b;
+ border:0;
+ border-radius:9px;
+ padding:11px;
+}
+
+.empty-history{
+ color:#9eafc4;
+ font-size:13px;
+ padding:12px 0;
+}
+
+.close-drawer{
+ background:#263950;
+ color:white;
+ border:0;
+ border-radius:9px;
+ padding:9px 12px;
+}
+
+.small{
+ color:#9eafc4;
+ font-size:12px;
+ text-align:center;
+ padding:0 10px 8px;
+}
+
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <header>
-<button id="historyBtn">☰</button>
-<div>
-<div class="logo">INFINITY ASSIST</div>
-<div class="subtitle">Dein persönlicher KI-Assistent</div>
-</div>
-<button class="newchat" id="newChat">＋</button>
+ <button class="header-btn" id="historyBtn"
+ aria-label="Menü öffnen">☰</button>
+
+ <div class="header-title">
+  <div class="logo">INFINITY ASSIST</div>
+  <div class="subtitle">Dein persönlicher KI-Assistent</div>
+ </div>
+
+ <button class="header-btn" id="newChat"
+ aria-label="Neue Unterhaltung">＋</button>
 </header>
+
 <main id="chat">
-<div class="welcome" id="welcome">
-<h1>INFINITY ASSIST</h1>
-<p>Hallo! 👋 Ich bin dein persönlicher KI-Assistent.</p>
-<p>Was kann ich heute für dich tun?</p>
-</div>
+ <div class="welcome" id="welcome">
+  <div class="welcome-icon">∞</div>
+  <h1>INFINITY ASSIST</h1>
+  <p>Hallo! 👋 Ich bin dein persönlicher KI-Assistent.</p>
+  <p>Was kann ich heute für dich tun?</p>
+ </div>
 </main>
+
 <div class="composer">
-<textarea id="question" placeholder="Schreibe deine Nachricht..." rows="1"></textarea>
-<button id="send">➤</button>
+ <textarea id="question"
+ placeholder="Schreibe deine Nachricht..."
+ rows="1"></textarea>
+ <button id="send" aria-label="Nachricht senden">➤</button>
 </div>
-<div id="history">
-<button id="closeHistory">✕ Schließen</button>
-<h2>Deine Chats</h2>
-<div id="historyList"></div>
+
+<div class="small">
+ INFINITY ASSIST · Dein persönlicher KI-Assistent
 </div>
+
+<div class="drawer-overlay" id="history">
+ <div class="drawer">
+
+  <div class="drawer-top">
+   <h2>Deine Unterhaltungen</h2>
+   <button class="close-drawer"
+   id="closeHistory">✕</button>
+  </div>
+
+  <button class="drawer-new" id="drawerNew">
+   ＋ Neue Unterhaltung
+  </button>
+
+  <div class="history-heading">CHATVERLAUF</div>
+  <div id="historyList"></div>
+
+ </div>
 </div>
+
+</div>
+
 <script>
 const chat=document.getElementById('chat');
 const question=document.getElementById('question');
 const send=document.getElementById('send');
+const panel=document.getElementById('history');
+const historyList=document.getElementById('historyList');
+
 let messages=[];
-let chats=JSON.parse(localStorage.getItem('infinityChats')||'[]');
+let currentChatId=null;
+let chats=[];
+
+try{
+ chats=JSON.parse(localStorage.getItem('infinityChats')||'[]');
+ if(!Array.isArray(chats))chats=[];
+}catch(e){
+ chats=[];
+}
+
+function saveChats(){
+ try{
+  localStorage.setItem('infinityChats',JSON.stringify(chats));
+ }catch(e){
+  console.error('Chats konnten nicht gespeichert werden:',e);
+ }
+}
+
+function persistCurrentChat(){
+ if(!messages.length)return;
+
+ if(!currentChatId){
+  currentChatId=Date.now();
+ }
+
+ const existing=chats.find(c=>c.id===currentChatId);
+
+ const entry={
+  id:currentChatId,
+  title:messages.find(m=>m.role==='user')?.content?.slice(0,55)||'Neue Unterhaltung',
+  messages:messages.slice()
+ };
+
+ if(existing){
+  Object.assign(existing,entry);
+ }else{
+  chats.unshift(entry);
+ }
+
+ chats=chats.slice(0,30);
+ saveChats();
+}
+
+function scrollToBottom(){
+ chat.scrollTop=chat.scrollHeight;
+}
 
 function bubble(text,type){
  const div=document.createElement('div');
  div.className='message '+type;
  div.textContent=text;
  chat.appendChild(div);
- chat.scrollTop=chat.scrollHeight;
+ scrollToBottom();
+ return div;
 }
-function save(){
- if(messages.length){
-  chats.unshift({id:Date.now(),messages:messages});
-  chats=chats.slice(0,30);
-  localStorage.setItem('infinityChats',JSON.stringify(chats));
- }
-}
-document.getElementById('newChat').onclick=()=>{
- save();messages=[];chat.innerHTML='';
+
+function showWelcome(){
+ chat.innerHTML='';
+
  const w=document.createElement('div');
  w.className='welcome';
- w.innerHTML='<h1>INFINITY ASSIST</h1><p>Hallo! 👋 Wie kann ich dir helfen?</p>';
+ w.innerHTML=
+ '<div class="welcome-icon">∞</div>'+
+ '<h1>INFINITY ASSIST</h1>'+
+ '<p>Hallo! 👋 Wie kann ich dir helfen?</p>'+
+ '<p>Was möchtest du heute erledigen?</p>';
+
  chat.appendChild(w);
-};
-send.onclick=async()=>{
- const text=question.value.trim();
- if(!text||send.disabled)return;
- document.getElementById('welcome')?.remove();
- bubble(text,'user');
- messages.push({role:'user',content:text});
+}
+
+function renderMessages(){
+ chat.innerHTML='';
+
+ if(!messages.length){
+  showWelcome();
+  return;
+ }
+
+ messages.forEach(m=>{
+  bubble(m.content,m.role==='user'?'user':'bot');
+ });
+}
+
+function newConversation(){
+ persistCurrentChat();
+
+ messages=[];
+ currentChatId=null;
  question.value='';
+ question.style.height='52px';
+
+ showWelcome();
+ renderHistory();
+
+ panel.style.display='none';
+}
+
+document.getElementById('newChat').onclick=newConversation;
+document.getElementById('drawerNew').onclick=newConversation;
+
+function openHistory(){
+ renderHistory();
+ panel.style.display='block';
+}
+
+document.getElementById('historyBtn').onclick=openHistory;
+
+document.getElementById('closeHistory').onclick=()=>{
+ panel.style.display='none';
+};
+
+panel.addEventListener('click',e=>{
+ if(e.target===panel)panel.style.display='none';
+});
+
+function renderHistory(){
+ historyList.innerHTML='';
+
+ if(!chats.length){
+  const empty=document.createElement('div');
+  empty.className='empty-history';
+  empty.textContent='Noch keine gespeicherten Chats.';
+  historyList.appendChild(empty);
+  return;
+ }
+
+ chats.forEach(c=>{
+  const row=document.createElement('div');
+  row.className='history-item';
+
+  const open=document.createElement('button');
+  open.className='history-open';
+  open.textContent=c.title||c.messages?.[0]?.content||'Unterhaltung';
+
+  open.onclick=()=>{
+   currentChatId=c.id;
+   messages=(c.messages||[]).map(m=>({...m}));
+   renderMessages();
+   panel.style.display='none';
+  };
+
+  const del=document.createElement('button');
+  del.className='history-delete';
+  del.textContent='🗑';
+  del.setAttribute('aria-label','Chat löschen');
+
+  del.onclick=()=>{
+   if(!confirm('Möchtest du diese Unterhaltung löschen?'))return;
+
+   chats=chats.filter(item=>item.id!==c.id);
+
+   if(currentChatId===c.id){
+    messages=[];
+    currentChatId=null;
+    showWelcome();
+   }
+
+   saveChats();
+   renderHistory();
+  };
+
+  row.appendChild(open);
+  row.appendChild(del);
+  historyList.appendChild(row);
+ });
+}
+
+question.addEventListener('input',()=>{
+ question.style.height='52px';
+ question.style.height=Math.min(question.scrollHeight,140)+'px';
+});
+
+async function sendMessage(){
+ const text=question.value.trim();
+
+ if(!text||send.disabled)return;
+
+ document.getElementById('welcome')?.remove();
+
+ bubble(text,'user');
+
+ messages.push({
+  role:'user',
+  content:text
+ });
+
+ question.value='';
+ question.style.height='52px';
  send.disabled=true;
+
  const loading=document.createElement('div');
- loading.className='message bot';
- loading.textContent='INFINITY ASSIST denkt nach...';
+ loading.className='message bot loading';
+ loading.innerHTML='INFINITY ASSIST denkt nach <span class="dots"><span>.</span><span>.</span><span>.</span></span>';
+
  chat.appendChild(loading);
+ scrollToBottom();
+
  try{
   const response=await fetch('/api/chat',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({messages})
+   body:JSON.stringify({
+    messages:messages.slice(-20)
+   })
   });
-  if(!response.ok)throw new Error('Verbindung noch nicht eingerichtet');
+
+  if(!response.ok){
+   throw new Error('HTTP '+response.status);
+  }
+
   const data=await response.json();
-  if(!data.reply)throw new Error('Keine Antwort erhalten');
+
+  if(!data.reply){
+   throw new Error('Keine Antwort erhalten');
+  }
+
   loading.remove();
+
   bubble(data.reply,'bot');
-  messages.push({role:'assistant',content:data.reply});
+
+  messages.push({
+   role:'assistant',
+   content:data.reply
+  });
+
  }catch(e){
-  loading.textContent='Die KI-Verbindung ist noch nicht eingerichtet. Wir müssen zuerst den sicheren Server verbinden.';
+  console.error('Chat-Fehler:',e);
+
+  loading.textContent=
+  'Die KI-Verbindung ist noch nicht eingerichtet. '+
+  'Die Nachricht bleibt in deinem Chat erhalten.';
  }
+
+ persistCurrentChat();
+ renderHistory();
  send.disabled=false;
-};
+}
+
+send.onclick=sendMessage;
+
 question.addEventListener('keydown',e=>{
- if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send.click();}
+ if(e.key==='Enter'&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
 });
-document.getElementById('historyBtn').onclick=()=>{
- const panel=document.getElementById('history');
- panel.style.display='block';
- const list=document.getElementById('historyList');
- list.innerHTML='';
- chats.forEach((c)=>{
-  const item=document.createElement('div');
-  item.className='historyitem';
-  item.textContent=c.messages[0]?.content||'Neuer Chat';
-  item.onclick=()=>{
-   messages=c.messages.slice();
-   chat.innerHTML='';
-   messages.forEach(m=>bubble(m.content,m.role==='user'?'user':'bot'));
-   panel.style.display='none';
-  };
-  list.appendChild(item);
- });
-};
-document.getElementById('closeHistory').onclick=()=>{
- document.getElementById('history').style.display='none';
-};
+
+renderHistory();
 </script>
+
 </body>
 </html>
