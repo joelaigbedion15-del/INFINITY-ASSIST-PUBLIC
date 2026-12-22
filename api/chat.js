@@ -40,15 +40,19 @@ export default async function handler(req, res) {
     if (!response.ok) {
   console.error("OpenAI API Error:", {
     status: response.status,
-    type: data.error?.type,
-    code: data.error?.code,
-    message: data.error?.message
+    requestId: response.headers.get("x-request-id"),
+    error: data.error || data
   });
 
   return res.status(502).json({
     error: "AI request failed"
   });
     }
+
+  
+  
+  
+    
   
     
 
@@ -56,7 +60,13 @@ export default async function handler(req, res) {
 
 return res.status(200).json({ reply });
 
-  } catch (error) {
-    return res.status(500).json({ error: "Server error" });
+} catch (error) {
+  console.error("INFINITY ASSIST Server Error:", error);
+
+  return res.status(500).json({
+    error: "Server error"
+  });
   }
+    
+  
 }
