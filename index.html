@@ -257,7 +257,23 @@ textarea:focus{
  border-radius:9px;
  padding:11px;
 }
+.history-menu-btn{
+ background:#263950;
+ color:white;
+ border:0;
+ border-radius:9px;
+ padding:11px;
+ font-size:18px;
+}
 
+.history-menu{
+ display:none;
+ position:absolute;
+ background:#263950;
+ border-radius:10px;
+ padding:8px;
+ z-index:20;
+ }
 .empty-history{
  color:#9eafc4;
  font-size:13px;
@@ -480,7 +496,19 @@ function renderHistory(){
   const open=document.createElement('button');
   open.className='history-open';
   open.textContent=c.title||c.messages?.[0]?.content||'Unterhaltung';
+const menuBtn=document.createElement('button');
+menuBtn.className='history-menu-btn';
+menuBtn.textContent='⋮';
+menuBtn.setAttribute('aria-label','Chat-Menü öffnen');
 
+const menu=document.createElement('div');
+menu.className='history-menu';
+
+menuBtn.onclick=(e)=>{
+ e.stopPropagation();
+ menu.style.display=
+  menu.style.display==='block'?'none':'block';
+};
   open.onclick=()=>{
    currentChatId=c.id;
    messages=(c.messages||[]).map(m=>({...m}));
@@ -509,8 +537,10 @@ function renderHistory(){
   };
 
   row.appendChild(open);
-  row.appendChild(del);
-  historyList.appendChild(row);
+row.appendChild(menuBtn);
+row.appendChild(menu);
+row.appendChild(del);
+historyList.appendChild(row);
  });
 }
 
