@@ -503,7 +503,22 @@ menuBtn.setAttribute('aria-label','Chat-Menü öffnen');
 
 const menu=document.createElement('div');
 menu.className='history-menu';
+const renameBtn=document.createElement('button');
+renameBtn.textContent='✏️ Chat umbenennen';
 
+renameBtn.onclick=(e)=>{
+ e.stopPropagation();
+ const newTitle=prompt('Neuer Chatname:',c.title||'');
+
+ if(newTitle&&newTitle.trim()){
+  c.title=newTitle.trim();
+  saveChats();
+  renderHistory();
+ }
+ menu.style.display='none';
+};
+
+menu.appendChild(renameBtn);
 menuBtn.onclick=(e)=>{
  e.stopPropagation();
  menu.style.display=
