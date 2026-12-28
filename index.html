@@ -360,11 +360,13 @@ textarea:focus{
   </div>
 
   <button class="drawer-new" id="drawerNew">
-   ＋ Neue Unterhaltung
-  </button>
+ ＋ Neue Unterhaltung
+</button>
 
-  <div class="history-heading">CHATVERLAUF</div>
-  <div id="historyList"></div>
+<div class="history-heading">📁 PROJEKTE</div>
+<div id="projectsList"></div>
+
+<div class="history-heading">CHATVERLAUF</div>
 
  </div>
 </div>
@@ -377,7 +379,7 @@ const question=document.getElementById('question');
 const send=document.getElementById('send');
 const panel=document.getElementById('history');
 const historyList=document.getElementById('historyList');
-
+const projectsList=document.getElementById('projectsList');
 let messages=[];
 let currentChatId=null;
 let chats=[];
@@ -580,7 +582,18 @@ panel.addEventListener('click',e=>{
 
 function renderHistory(){
  historyList.innerHTML='';
+projectsList.innerHTML='';
 
+const projectNames=[...new Set(
+ chats.filter(c=>c.project).map(c=>c.project)
+)];
+
+projectNames.forEach(name=>{
+ const item=document.createElement('div');
+ item.className='empty-history';
+ item.textContent='📁 '+name;
+ projectsList.appendChild(item);
+});
  if(!chats.length){
   const empty=document.createElement('div');
   empty.className='empty-history';
