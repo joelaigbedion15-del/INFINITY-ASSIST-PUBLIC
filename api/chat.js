@@ -5,7 +5,13 @@ export default async function handler(req, res) {
   }
 
   const apiKey = process.env.OPENAI_API_KEY;
-
+const currentDate = new Intl.DateTimeFormat("de-DE", {
+  timeZone: "Europe/Berlin",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric"
+}).format(new Date());
   if (!apiKey) {
     return res.status(500).json({ error: "API key missing" });
   }
@@ -30,7 +36,16 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: "gpt-6-luna",
-        instructions: "You are INFINITY ASSIST, a helpful general-purpose AI assistant. Answer clearly and helpfully in the user's language.",
+     instructions: `You are INFINITY ASSIST, a helpful general-purpose AI assistant.
+
+Current date in Germany: ${currentDate}.
+
+Always use this date when the user asks for today's date.
+Never use an outdated date from previous conversation messages.
+
+Answer clearly and helpfully in the user's language.
+Use Markdown formatting correctly for headings, lists and bold text.
+Do not put unnecessary Markdown symbols in your answers.`,
         input: safeMessages
       })
     });
