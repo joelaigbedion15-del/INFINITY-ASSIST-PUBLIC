@@ -543,6 +543,22 @@ renameBtn.onclick=(e)=>{
  menu.style.display='none';
 };
 menu.appendChild(pinBtn);
+  const projectBtn=document.createElement('button');
+projectBtn.textContent='📁 Zu Projekten hinzufügen';
+
+projectBtn.onclick=(e)=>{
+ e.stopPropagation();
+
+ const projectName=prompt('Projektname eingeben:');
+
+ if(projectName&&projectName.trim()){
+  c.project=projectName.trim();
+  saveChats();
+  renderHistory();
+ }
+};
+
+menu.appendChild(projectBtn);
 menu.appendChild(renameBtn);
 menuBtn.onclick=(e)=>{
  e.stopPropagation();
