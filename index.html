@@ -505,7 +505,7 @@ function renderHistory(){
   return;
  }
 
- c[...chats].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)).forEach(c=>{
+ [...chats].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)).forEach(c=>{
   const row=document.createElement('div');
   row.className='history-item';
 
