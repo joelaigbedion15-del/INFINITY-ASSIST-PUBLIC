@@ -572,6 +572,32 @@ archiveBtn.onclick=(e)=>{
 };
 
 menu.appendChild(archiveBtn);
+  const lockBtn=document.createElement('button');
+lockBtn.textContent=c.locked?'🔓 Chat entsperren':'🔒 Chat sperren';
+
+lockBtn.onclick=(e)=>{
+ e.stopPropagation();
+
+ if(c.locked){
+  const password=prompt('Passwort zum Entsperren eingeben:');
+  if(password!==c.password){
+   alert('Falsches Passwort!');
+   return;
+  }
+  c.locked=false;
+  c.password=null;
+ }else{
+  const password=prompt('Passwort für diesen Chat festlegen:');
+  if(!password)return;
+  c.password=password;
+  c.locked=true;
+ }
+
+ saveChats();
+ renderHistory();
+};
+
+menu.appendChild(lockBtn);
 menu.appendChild(renameBtn);
 menuBtn.onclick=(e)=>{
  e.stopPropagation();
@@ -579,11 +605,20 @@ menuBtn.onclick=(e)=>{
   menu.style.display==='block'?'none':'block';
 };
   open.onclick=()=>{
-   currentChatId=c.id;
-   messages=(c.messages||[]).map(m=>({...m}));
-   renderMessages();
-   panel.style.display='none';
-  };
+ if(c.locked){
+  const password=prompt('Passwort zum Öffnen eingeben:');
+
+  if(password!==c.password){
+   alert('Falsches Passwort!');
+   return;
+  }
+ }
+
+ currentChatId=c.id;
+ messages=(c.messages||[]).map(m=>({...m}));
+ renderMessages();
+ panel.style.display='none';
+};
 
   const del=document.createElement('button');
   del.className='history-delete';
