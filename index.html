@@ -505,7 +505,7 @@ function renderHistory(){
   return;
  }
 
- [...chats].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)).forEach(c=>{
+ [...chats].filter(c=>!c.archived).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)).forEach(c=>{
   const row=document.createElement('div');
   row.className='history-item';
 
@@ -559,6 +559,19 @@ projectBtn.onclick=(e)=>{
 };
 
 menu.appendChild(projectBtn);
+  const archiveBtn=document.createElement('button');
+archiveBtn.textContent='📦 Chat archivieren';
+
+archiveBtn.onclick=(e)=>{
+ e.stopPropagation();
+
+ c.archived=true;
+
+ saveChats();
+ renderHistory();
+};
+
+menu.appendChild(archiveBtn);
 menu.appendChild(renameBtn);
 menuBtn.onclick=(e)=>{
  e.stopPropagation();
