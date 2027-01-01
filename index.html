@@ -579,7 +579,7 @@ document.getElementById('closeHistory').onclick=()=>{
 panel.addEventListener('click',e=>{
  if(e.target===panel)panel.style.display='none';
 });
-
+let selectedProject=null;
 function renderHistory(){
  historyList.innerHTML='';
 projectsList.innerHTML='';
@@ -589,9 +589,17 @@ const projectNames=[...new Set(
 )];
 
 projectNames.forEach(name=>{
- const item=document.createElement('div');
- item.className='empty-history';
+ const item=document.createElement('button');
+ item.className='history-open';
  item.textContent='📁 '+name;
+ item.style.width='100%';
+ item.style.marginBottom='7px';
+
+ item.onclick=()=>{
+  selectedProject=selectedProject===name?null:name;
+  renderHistory();
+ };
+
  projectsList.appendChild(item);
 });
  if(!chats.length){
@@ -602,7 +610,7 @@ projectNames.forEach(name=>{
   return;
  }
 
- [...chats].filter(c=>!c.archived).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)).forEach(c=>{
+ [...chats].filter(c=>!c.archived&&(!selectedProject||c.project===selectedProject)).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)).forEach(c=>{
   const row=document.createElement('div');
   row.className='history-item';
 
