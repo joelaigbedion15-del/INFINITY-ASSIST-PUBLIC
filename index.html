@@ -383,7 +383,7 @@ const projectsList=document.getElementById('projectsList');
 let messages=[];
 let currentChatId=null;
 let chats=[];
-
+let selectedProject=null;
 try{
  chats=JSON.parse(localStorage.getItem('infinityChats')||'[]');
  if(!Array.isArray(chats))chats=[];
