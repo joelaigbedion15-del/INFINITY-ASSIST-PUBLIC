@@ -665,13 +665,22 @@ projectNames.forEach(name=>{
 
  projectsList.appendChild(item);
 });
- if(!chats.length){
-  const empty=document.createElement('div');
-  empty.className='empty-history';
-  empty.textContent='Noch keine gespeicherten Chats.';
-  historyList.appendChild(empty);
-  return;
- }
+ const visibleChats=chats.filter(
+ c=>!c.archived&&
+ (!selectedProject||c.project===selectedProject)
+);
+
+if(!visibleChats.length){
+ const empty=document.createElement('div');
+ empty.className='empty-history';
+
+ empty.textContent=selectedProject
+  ?'Noch keine Chats in diesem Projekt.'
+  :'Noch keine gespeicherten Chats.';
+
+ historyList.appendChild(empty);
+ return;
+}
 
  [...chats].filter(c=>!c.archived&&(!selectedProject||c.project===selectedProject)).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)).forEach(c=>{
   const row=document.createElement('div');
