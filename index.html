@@ -395,7 +395,44 @@ try{
 }catch(e){
  chats=[];
 }
+let projects=[];
 
+try{
+ projects=JSON.parse(
+  localStorage.getItem('infinityProjects')||'[]'
+ );
+
+ if(!Array.isArray(projects)){
+  projects=[];
+ }
+
+}catch(e){
+ projects=[];
+}
+
+projects=projects.filter(
+ p=>typeof p==='string'&&p.trim()
+);
+
+// Bereits vorhandene Chat-Projekte übernehmen
+chats.forEach(c=>{
+ if(c.project&&!projects.includes(c.project)){
+  projects.push(c.project);
+ }
+});
+
+function saveProjects(){
+ try{
+  localStorage.setItem(
+   'infinityProjects',
+   JSON.stringify(projects)
+  );
+ }catch(e){
+  console.error('Projekte konnten nicht gespeichert werden:',e);
+ }
+}
+
+saveProjects();
 function saveChats(){
  try{
   localStorage.setItem('infinityChats',JSON.stringify(chats));
@@ -569,7 +606,28 @@ function newConversation(){
 
 document.getElementById('newChat').onclick=newConversation;
 document.getElementById('drawerNew').onclick=newConversation;
+document.getElementById('createProject').onclick=()=>{
+ const projectName=prompt('Wie soll dein Projekt heißen?');
 
+ if(!projectName||!projectName.trim()){
+  return;
+ }
+
+ const name=projectName.trim();
+
+ if(projects.some(p=>p.toLowerCase()===name.toLowerCase())){
+  alert('Dieses Projekt existiert bereits!');
+  return;
+ }
+
+ projects.push(name);
+
+ saveProjects();
+
+ selectedProject=name;
+
+ renderHistory();
+};
 function openHistory(){
  panel.style.display='block';
  renderHistory();
@@ -588,9 +646,10 @@ function renderHistory(){
  historyList.innerHTML='';
 projectsList.innerHTML='';
 
-const projectNames=[...new Set(
- chats.filter(c=>c.project).map(c=>c.project)
-)];
+const projectNames=[...new Set([
+ ...projects,
+ ...chats.filter(c=>c.project).map(c=>c.project)
+])];
 
 projectNames.forEach(name=>{
  const item=document.createElement('button');
