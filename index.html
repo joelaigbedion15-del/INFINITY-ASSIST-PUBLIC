@@ -652,18 +652,62 @@ const projectNames=[...new Set([
 ])];
 
 projectNames.forEach(name=>{
+ const row=document.createElement('div');
+ row.className='history-item';
+
  const item=document.createElement('button');
  item.className='history-open';
  item.textContent='📁 '+name;
- item.style.width='100%';
- item.style.marginBottom='7px';
 
  item.onclick=()=>{
   selectedProject=selectedProject===name?null:name;
   renderHistory();
  };
 
- projectsList.appendChild(item);
+ const renameBtn=document.createElement('button');
+ renameBtn.className='history-menu-btn';
+ renameBtn.textContent='✏️';
+ renameBtn.setAttribute('aria-label','Projekt umbenennen');
+
+ renameBtn.onclick=(e)=>{
+  e.stopPropagation();
+
+  const newName=prompt('Neuer Projektname:',name);
+
+  if(!newName||!newName.trim()){
+   return;
+  }
+
+  const trimmed=newName.trim();
+
+  if(projects.some(p=>
+   p.toLowerCase()===trimmed.toLowerCase()&&p!==name
+  )){
+   alert('Dieses Projekt existiert bereits!');
+   return;
+  }
+
+  projects=projects.map(p=>p===name?trimmed:p);
+
+  chats.forEach(c=>{
+   if(c.project===name){
+    c.project=trimmed;
+   }
+  });
+
+  if(selectedProject===name){
+   selectedProject=trimmed;
+  }
+
+  saveProjects();
+  saveChats();
+  renderHistory();
+ };
+
+ row.appendChild(item);
+ row.appendChild(renameBtn);
+
+ projectsList.appendChild(row);
 });
  const visibleChats=chats.filter(
  c=>!c.archived&&
