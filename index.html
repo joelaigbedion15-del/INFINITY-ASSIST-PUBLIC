@@ -368,7 +368,23 @@ textarea:focus{
 <button class="drawer-new" id="createProject">
 ＋ Neues Projekt erstellen
 </button>
-
+<div style="margin:15px 0 20px;">
+ <input
+  type="search"
+  id="chatSearch"
+  placeholder="🔎 Chats durchsuchen..."
+  style="
+   width:100%;
+   padding:14px;
+   border-radius:12px;
+   border:1px solid #42536b;
+   background:#263950;
+   color:white;
+   font-size:15px;
+   outline:none;
+  "
+ >
+</div>
 <div id="projectsList"></div>
 
 <div class="history-heading">CHATVERLAUF</div>
@@ -389,6 +405,7 @@ let messages=[];
 let currentChatId=null;
 let chats=[];
 let selectedProject=null;
+ let chatSearchTerm='';
 try{
  chats=JSON.parse(localStorage.getItem('infinityChats')||'[]');
  if(!Array.isArray(chats))chats=[];
@@ -738,10 +755,21 @@ projectNames.forEach(name=>{
 
  projectsList.appendChild(row);
 });
- const visibleChats=chats.filter(
- c=>!c.archived&&
- (!selectedProject||c.project===selectedProject)
-);
+ const visibleChats=chats.filter(c=>{
+ const matchesProject=
+  !selectedProject||c.project===selectedProject;
+
+ const searchText=(
+  (c.title||'')+' '+
+  (c.messages||[]).map(m=>m.content||'').join(' ')
+ ).toLowerCase();
+
+ const matchesSearch=
+  !chatSearchTerm||
+  searchText.includes(chatSearchTerm.toLowerCase());
+
+ return !c.archived&&matchesProject&&matchesSearch;
+});
 
 if(!visibleChats.length){
  const empty=document.createElement('div');
@@ -755,10 +783,7 @@ if(!visibleChats.length){
  return;
 }
 
- [...chats].filter(c=>!c.archived&&(!selectedProject||c.project===selectedProject)).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)).forEach(c=>{
-  const row=document.createElement('div');
-  row.className='history-item';
-
+ visibleChats.sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)).forEach(c=>{
   const open=document.createElement('button');
   open.className='history-open';
   open.textContent=c.title||c.messages?.[0]?.content||'Unterhaltung';
@@ -897,7 +922,12 @@ menu.appendChild(del);
 historyList.appendChild(row);
  });
 }
+const chatSearch=document.getElementById('chatSearch');
 
+chatSearch.addEventListener('input',()=>{
+ chatSearchTerm=chatSearch.value.trim();
+ renderHistory();
+});
 question.addEventListener('input',()=>{
  question.style.height='52px';
  question.style.height=Math.min(question.scrollHeight,140)+'px';
